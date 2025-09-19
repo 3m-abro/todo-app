@@ -461,10 +461,10 @@ DEBUG=todo-app:*
 
 ## 📞 Contact
 
-- **Project Maintainer**: [Your Name]
-- **Email**: [your-email@example.com]
-- **GitHub**: [@your-username]
-- **LinkedIn**: [Your LinkedIn Profile]
+- **Project Maintainer**: Maqsood Muhammad Mujtaba Abro
+- **Email**: 3m.abro@gmail.com
+- **GitHub**: https://github.com/3m-abro
+- **LinkedIn**: https://www.linkedin.com/in/maqsoodabro
 
 ---
 
