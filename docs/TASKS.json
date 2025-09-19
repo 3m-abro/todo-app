@@ -1,0 +1,278 @@
+{
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "Setup project structure and dependencies",
+      "description": "Initialize project with proper folder structure, package.json files, and core dependencies for both frontend and backend",
+      "owner": "backend",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Project structure follows best practices",
+        "All dependencies properly configured",
+        "Basic build system working for both frontend and backend"
+      ],
+      "phase": "setup",
+      "status": "pending"
+    },
+    {
+      "id": "task-002",
+      "title": "Design database schema and models",
+      "description": "Create database schema for tasks table with proper relationships and constraints",
+      "owner": "backend",
+      "priority": "high",
+      "effort_hours": 3,
+      "dependencies": ["task-001"],
+      "acceptance_criteria": [
+        "Database schema designed with proper relationships",
+        "Models created with validation rules",
+        "Database migrations set up"
+      ],
+      "phase": "backend",
+      "status": "pending"
+    },
+    {
+      "id": "task-003",
+      "title": "Implement backend API endpoints",
+      "description": "Create REST API endpoints for CRUD operations on tasks",
+      "owner": "backend",
+      "priority": "high",
+      "effort_hours": 4,
+      "dependencies": ["task-002"],
+      "acceptance_criteria": [
+        "GET /api/tasks - retrieve all tasks",
+        "POST /api/tasks - create new task",
+        "PUT /api/tasks/:id - update task",
+        "DELETE /api/tasks/:id - delete task",
+        "Proper error handling and validation"
+      ],
+      "phase": "backend",
+      "status": "pending"
+    },
+    {
+      "id": "task-004",
+      "title": "Setup frontend project structure",
+      "description": "Initialize React frontend with TypeScript, routing, and basic component structure",
+      "owner": "frontend",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": ["task-001"],
+      "acceptance_criteria": [
+        "React app initialized with TypeScript",
+        "Basic component structure created",
+        "Routing configured",
+        "Build system working"
+      ],
+      "phase": "frontend",
+      "status": "pending"
+    },
+    {
+      "id": "task-005",
+      "title": "Implement task list component",
+      "description": "Create main task list component with display and basic interactions",
+      "owner": "frontend",
+      "priority": "high",
+      "effort_hours": 3,
+      "dependencies": ["task-004"],
+      "acceptance_criteria": [
+        "Task list displays all tasks",
+        "Tasks show title, description, and completion status",
+        "Basic styling applied",
+        "Responsive design implemented"
+      ],
+      "phase": "frontend",
+      "status": "pending"
+    },
+    {
+      "id": "task-006",
+      "title": "Implement task creation form",
+      "description": "Create form component for adding new tasks with validation",
+      "owner": "frontend",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": ["task-005"],
+      "acceptance_criteria": [
+        "Form with title and description fields",
+        "Input validation implemented",
+        "Form submission working",
+        "Error handling for API calls"
+      ],
+      "phase": "frontend",
+      "status": "pending"
+    },
+    {
+      "id": "task-007",
+      "title": "Implement task actions (edit, delete, toggle)",
+      "description": "Add functionality to edit, delete, and toggle task completion status",
+      "owner": "frontend",
+      "priority": "high",
+      "effort_hours": 3,
+      "dependencies": ["task-006"],
+      "acceptance_criteria": [
+        "Toggle task completion status",
+        "Edit task title and description",
+        "Delete task with confirmation",
+        "Real-time updates after actions"
+      ],
+      "phase": "frontend",
+      "status": "pending"
+    },
+    {
+      "id": "task-008",
+      "title": "Integrate frontend with backend API",
+      "description": "Connect frontend components to backend API endpoints",
+      "owner": "frontend",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": ["task-003", "task-007"],
+      "acceptance_criteria": [
+        "API service layer implemented",
+        "All CRUD operations working",
+        "Error handling for API failures",
+        "Loading states implemented"
+      ],
+      "phase": "integration",
+      "status": "pending"
+    },
+    {
+      "id": "task-009",
+      "title": "Add task filtering and search",
+      "description": "Implement filtering by completion status and search functionality",
+      "owner": "frontend",
+      "priority": "medium",
+      "effort_hours": 2,
+      "dependencies": ["task-008"],
+      "acceptance_criteria": [
+        "Filter by completed/pending tasks",
+        "Search tasks by title/description",
+        "Filter UI components implemented",
+        "Real-time filtering working"
+      ],
+      "phase": "features",
+      "status": "pending"
+    },
+    {
+      "id": "task-010",
+      "title": "Implement responsive design",
+      "description": "Ensure application works well on mobile and desktop devices",
+      "owner": "frontend",
+      "priority": "medium",
+      "effort_hours": 2,
+      "dependencies": ["task-008"],
+      "acceptance_criteria": [
+        "Mobile-first responsive design",
+        "Touch-friendly interactions",
+        "Consistent UI across devices",
+        "Performance optimized for mobile"
+      ],
+      "phase": "features",
+      "status": "pending"
+    },
+    {
+      "id": "task-011",
+      "title": "Add comprehensive testing",
+      "description": "Create unit tests, integration tests, and end-to-end tests",
+      "owner": "qa",
+      "priority": "high",
+      "effort_hours": 4,
+      "dependencies": ["task-008"],
+      "acceptance_criteria": [
+        "Unit tests for all components",
+        "Integration tests for API endpoints",
+        "E2E tests for user workflows",
+        "Test coverage > 80%"
+      ],
+      "phase": "testing",
+      "status": "pending"
+    },
+    {
+      "id": "task-012",
+      "title": "Setup deployment and CI/CD",
+      "description": "Configure Docker containers, CI/CD pipeline, and deployment scripts",
+      "owner": "devops",
+      "priority": "medium",
+      "effort_hours": 3,
+      "dependencies": ["task-011"],
+      "acceptance_criteria": [
+        "Docker containers for frontend and backend",
+        "CI/CD pipeline configured",
+        "Deployment scripts created",
+        "Environment configuration setup"
+      ],
+      "phase": "deployment",
+      "status": "pending"
+    }
+  ],
+  "phases": [
+    {
+      "name": "setup",
+      "description": "Project initialization and foundation",
+      "duration_days": 0.5,
+      "tasks": ["task-001"]
+    },
+    {
+      "name": "backend",
+      "description": "Backend API development",
+      "duration_days": 1,
+      "tasks": ["task-002", "task-003"]
+    },
+    {
+      "name": "frontend",
+      "description": "Frontend application development",
+      "duration_days": 1.5,
+      "tasks": ["task-004", "task-005", "task-006", "task-007"]
+    },
+    {
+      "name": "integration",
+      "description": "Frontend-backend integration",
+      "duration_days": 0.5,
+      "tasks": ["task-008"]
+    },
+    {
+      "name": "features",
+      "description": "Additional features and enhancements",
+      "duration_days": 0.5,
+      "tasks": ["task-009", "task-010"]
+    },
+    {
+      "name": "testing",
+      "description": "Testing and quality assurance",
+      "duration_days": 0.5,
+      "tasks": ["task-011"]
+    },
+    {
+      "name": "deployment",
+      "description": "Deployment and CI/CD setup",
+      "duration_days": 0.5,
+      "tasks": ["task-012"]
+    }
+  ],
+  "timeline": {
+    "total_estimated_days": 4,
+    "critical_path": ["task-001", "task-002", "task-003", "task-004", "task-005", "task-006", "task-007", "task-008"],
+    "milestones": [
+      {
+        "name": "Backend API Ready",
+        "date": "Day 1.5",
+        "tasks": ["task-001", "task-002", "task-003"]
+      },
+      {
+        "name": "Frontend MVP Ready",
+        "date": "Day 3",
+        "tasks": ["task-001", "task-004", "task-005", "task-006", "task-007", "task-008"]
+      },
+      {
+        "name": "Production Ready",
+        "date": "Day 4",
+        "tasks": ["task-009", "task-010", "task-011", "task-012"]
+      }
+    ]
+  },
+  "resources": {
+    "backend_hours": 9,
+    "frontend_hours": 12,
+    "qa_hours": 4,
+    "devops_hours": 3
+  }
+}

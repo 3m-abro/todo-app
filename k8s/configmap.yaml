@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: config
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  CORS_ORIGIN: "https://todo-app.example.com"
+  RATE_LIMIT_WINDOW_MS: "900000"
+  RATE_LIMIT_MAX_REQUESTS: "100"
+  SESSION_SECRET: "your-session-secret-here"
+  JWT_SECRET: "your-jwt-secret-here"
+  JWT_EXPIRES_IN: "1h"
+  JWT_REFRESH_EXPIRES_IN: "7d"
+  DATABASE_URL: "postgresql://todo_user:todo_password@postgres-service:5432/todo_db"
+  REDIS_URL: "redis://redis-service:6379"
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USER: "your-email@gmail.com"
+  SMTP_PASS: "your-app-password"
+  UPLOAD_MAX_SIZE: "10485760"
+  UPLOAD_ALLOWED_TYPES: "image/jpeg,image/png,image/gif,application/pdf"
+  MONITORING_ENABLED: "true"
+  METRICS_ENABLED: "true"
+  HEALTH_CHECK_INTERVAL: "30s"
+  GRACEFUL_SHUTDOWN_TIMEOUT: "30s"

@@ -1,0 +1,386 @@
+{
+  "tasks": [
+    {
+      "id": "issue-001",
+      "title": "Fix API Rate Limiting for Development",
+      "description": "Update API rate limiting configuration to allow 100 requests per 60 seconds instead of current 1000 requests per 15 minutes for better development experience",
+      "owner": "backend-developer",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Rate limit changed to 100 requests per 60 seconds",
+        "Configuration is environment-specific (dev vs prod)",
+        "Rate limiting middleware updated",
+        "Documentation updated with new limits"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["api", "rate-limiting", "development", "backend"]
+    },
+    {
+      "id": "issue-002", 
+      "title": "Implement Logout Redirect to Login Page",
+      "description": "When user clicks logout, redirect them to the login page instead of staying on current page",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 1,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Logout button redirects to login page",
+        "User session is properly cleared",
+        "No authentication state remains after logout",
+        "Login page displays appropriate message"
+      ],
+      "phase": "development", 
+      "status": "completed",
+      "labels": ["authentication", "routing", "frontend", "ux"]
+    },
+    {
+      "id": "issue-003",
+      "title": "Create User Settings Page",
+      "description": "Design and implement a comprehensive user settings page where users can manage their profile, preferences, and account settings",
+      "owner": "frontend-developer",
+      "priority": "medium",
+      "effort_hours": 8,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Settings page accessible from user menu",
+        "Profile information editing",
+        "Theme preferences (light/dark mode)",
+        "Account management options",
+        "Password change functionality",
+        "Responsive design for mobile",
+        "Form validation and error handling"
+      ],
+      "phase": "development",
+      "status": "completed", 
+      "labels": ["settings", "user-profile", "frontend", "forms"]
+    },
+    {
+      "id": "issue-004",
+      "title": "Implement Task Detail View/Modal",
+      "description": "Create a detailed task view that can be accessed by clicking on task cards, either as an expanded card or popup modal",
+      "owner": "frontend-developer", 
+      "priority": "high",
+      "effort_hours": 6,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Click on task card opens detail view",
+        "Modal or expanded view shows full task details",
+        "Edit task functionality within detail view",
+        "Subtask management in detail view",
+        "Close/escape functionality",
+        "Mobile-responsive design"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["task-management", "modal", "frontend", "ux"]
+    },
+    {
+      "id": "issue-005",
+      "title": "Add Task Status Selection and Management",
+      "description": "Implement task status selection functionality to allow users to change task status from to-do > in progress > complete",
+      "owner": "backend-developer",
+      "priority": "high", 
+      "effort_hours": 4,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Status dropdown/selector on task cards",
+        "API endpoints for status updates",
+        "Status validation and business logic",
+        "Real-time status updates",
+        "Status change history/logging",
+        "Integration with Kanban board columns"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["task-management", "status", "backend", "api"]
+    },
+    {
+      "id": "issue-006",
+      "title": "Implement Drag and Drop for Tasks",
+      "description": "Make task cards draggable for sorting within columns and moving between status columns to change task status",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 8,
+      "dependencies": ["issue-005"],
+      "acceptance_criteria": [
+        "Tasks are draggable within same column for sorting",
+        "Tasks can be dragged between columns to change status",
+        "Visual feedback during drag operations",
+        "Smooth animations and transitions",
+        "Touch support for mobile devices",
+        "API integration for status updates",
+        "Optimistic UI updates"
+      ],
+      "phase": "development", 
+      "status": "completed",
+      "labels": ["drag-drop", "kanban", "frontend", "interaction"],
+      "completion_notes": "Fixed drag and drop issues: 1) Converted all styled-components to use CSS variables instead of theme objects, 2) Fixed drag and drop logic to properly handle both status changes and reordering within same column, 3) Improved visual feedback and error handling"
+    },
+    {
+      "id": "issue-007",
+      "title": "Redesign Header Layout and Navigation",
+      "description": "Fix header to be consistent across all pages, move page titles and back buttons below header as breadcrumbs for cleaner design",
+      "owner": "frontend-developer",
+      "priority": "medium",
+      "effort_hours": 4,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Fixed header across all pages",
+        "Page titles moved to breadcrumb area below header",
+        "Back buttons integrated into breadcrumb navigation",
+        "Consistent header height and styling",
+        "Mobile-responsive breadcrumb design",
+        "Clean, minimal visual design"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["ui", "navigation", "header", "frontend", "design"]
+    },
+    {
+      "id": "issue-008",
+      "title": "Fix Dark Mode Implementation",
+      "description": "Dark mode not working correctly throughout the application - theme variables not applying properly across all components",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 4,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Dark mode toggle works consistently across all pages",
+        "All components respect dark mode theme variables",
+        "No mixed light/dark mode elements",
+        "Smooth transitions between themes",
+        "Theme persistence across page refreshes"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["dark-mode", "theme", "frontend", "ui"],
+      "completion_notes": "Fixed dark mode implementation: 1) Added complete CSS variables for all color schemes in dark mode, 2) Converted Button and Input components from theme objects to CSS variables, 3) Ensured all components use CSS variables for proper dark mode support, 4) Verified TypeScript compilation successful"
+    },
+    {
+      "id": "issue-009",
+      "title": "Fix Recurring Width Issues",
+      "description": "Width issue recurring - layout breaking on different screen sizes and components not responsive properly",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "All components are responsive across screen sizes",
+        "No horizontal scrolling on mobile devices",
+        "Consistent width handling across all pages",
+        "Proper breakpoints for tablet and mobile",
+        "Fixed width issues in modals and forms"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["responsive", "width", "frontend", "css"],
+      "completion_notes": "Fixed recurring width issues: 1) Converted TaskForm from theme objects to CSS variables, 2) Fixed KanbanBoard width constraints with proper max-width and responsive design, 3) Improved DroppableColumn width handling with min/max width constraints, 4) Enhanced TaskDetailModal mobile responsiveness, 5) Added global overflow-x hidden to prevent horizontal scrolling, 6) Improved responsive breakpoints for better mobile experience"
+    },
+    {
+      "id": "issue-010",
+      "title": "Implement Header Dropdown Menu",
+      "description": "Top header: group email, settings, and logout into one dropdown menu for cleaner header design",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 3,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "User info, settings, and logout grouped in single dropdown",
+        "Dropdown shows user email and avatar",
+        "Settings and logout options in dropdown menu",
+        "Theme toggle remains separate from dropdown",
+        "Mobile-responsive dropdown design"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["header", "dropdown", "frontend", "ui"],
+      "completion_notes": "Header dropdown menu already implemented and improved: 1) UserDropdown component groups email, settings, and logout in single dropdown, 2) Theme toggle remains separate from dropdown as required, 3) Improved mobile responsiveness with better breakpoints (768px, 480px), 4) Enhanced mobile layout to keep theme toggle and dropdown on same row, 5) Better mobile sizing for dropdown trigger and menu, 6) Maintained accessibility with ARIA attributes and keyboard navigation"
+    },
+    {
+      "id": "issue-011",
+      "title": "Fix Dashboard Breadcrumb Duplication",
+      "description": "Dashboard breadcrumb: 'Dashboard' title showing twice - remove duplicate title display",
+      "owner": "frontend-developer",
+      "priority": "medium",
+      "effort_hours": 1,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Dashboard title appears only once in breadcrumb",
+        "Clean breadcrumb navigation without duplication",
+        "Consistent breadcrumb behavior across all pages",
+        "Proper back button functionality"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["breadcrumb", "dashboard", "frontend", "ui"],
+      "completion_notes": "Fixed dashboard breadcrumb duplication: 1) Fixed separator logic to only show when there are breadcrumb items or back button, 2) Removed unnecessary separator before title when no breadcrumb items exist, 3) Fixed theme object usage in BreadcrumbActions component, 4) Clean breadcrumb navigation without duplication, 5) Proper back button functionality maintained"
+    },
+    {
+      "id": "issue-012",
+      "title": "Redesign Dashboard Action Buttons",
+      "description": "Dashboard breadcrumb: remove 'View Tasks', 'Manage Projects', 'Add Tasks' buttons; instead, keep one dropdown button '+ Add' with 'Add Task' and 'Add Project' options",
+      "owner": "frontend-developer",
+      "priority": "medium",
+      "effort_hours": 4,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Replace multiple action buttons with single '+ Add' dropdown",
+        "Dropdown contains 'Add Task' and 'Add Project' options",
+        "Clean, minimal dashboard design",
+        "Consistent action button styling",
+        "Mobile-responsive dropdown design"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["dashboard", "buttons", "frontend", "ui"],
+      "completion_notes": "Redesigned dashboard action buttons: 1) Removed 'View Tasks' and 'Manage Projects' options from AddDropdown, 2) Kept only 'Add Task' and 'Add Project' options in dropdown, 3) Cleaned up AddDropdown interface to remove unnecessary props, 4) Updated DashboardPage to use simplified AddDropdown, 5) Maintained clean, minimal dashboard design with single '+ Add' dropdown, 6) Mobile-responsive dropdown design preserved"
+    },
+    {
+      "id": "issue-013",
+      "title": "Fix Task Detail Modal Issues",
+      "description": "Task detail view: modal inside a modal, and edit task not showing all fields - fix modal implementation and ensure all fields are visible in edit mode",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 3,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "No modal-in-modal issues",
+        "All task fields visible in edit mode",
+        "Proper modal z-index and layering",
+        "Smooth modal transitions",
+        "Mobile-responsive modal design"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["modal", "task-detail", "frontend", "ui"],
+      "completion_notes": "Fixed task detail modal issues: 1) Improved edit form layout with proper labels and sections, 2) Added scrollable form with max-height and overflow handling, 3) Enhanced form styling with better spacing and organization, 4) Added sticky form actions at bottom for better UX, 5) Improved subtasks management with better visual design, 6) Fixed modal z-index layering (TaskDetailModal uses 1050, regular Modal uses 1040), 7) All task fields now properly visible and accessible in edit mode, 8) No modal-in-modal issues - edit mode is built into TaskDetailModal"
+    },
+    {
+      "id": "issue-014",
+      "title": "Fix Drag and Drop Order Persistence",
+      "description": "Drag and drop: order resets after dragNdrop, and it's not for changing status - implement proper reordering and status change functionality",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 4,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Task order persists after drag and drop",
+        "Drag and drop changes task status between columns",
+        "Reordering within same column works correctly",
+        "API integration for order persistence",
+        "Visual feedback during drag operations"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["drag-drop", "reordering", "frontend", "api"],
+      "completion_notes": "Fixed drag and drop order persistence: 1) Added 'order' field to Task model in Prisma schema, 2) Created migration for new order field, 3) Added updateTaskOrder and reorderTasks methods to TaskService, 4) Added API endpoints for task order management, 5) Updated frontend API service with new order methods, 6) Enhanced DragDropContext to properly handle order persistence, 7) Updated Task type to include order field, 8) Implemented proper reordering logic for both status changes and within-column reordering, 9) Added proper error handling and user feedback for drag operations"
+    },
+    {
+      "id": "issue-015",
+      "title": "Remove Task Templates",
+      "description": "Remove task templates from the whole application - clean up template-related code and UI elements",
+      "owner": "frontend-developer",
+      "priority": "low",
+      "effort_hours": 1,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "All task template code removed",
+        "No template-related UI elements",
+        "Clean codebase without template references",
+        "No broken functionality after removal"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["cleanup", "templates", "frontend", "backend"],
+      "completion_notes": "Removed all task template functionality: 1) Deleted TaskTemplateController.ts, 2) Deleted TaskTemplateService.ts, 3) Deleted taskTemplateRoutes.ts, 4) Removed task template routes from main router, 5) Removed TaskTemplate model from Prisma schema, 6) Removed taskTemplates relationship from User model, 7) Removed TaskTemplate interface from frontend types, 8) Verified no remaining template references in codebase, 9) Clean removal with no broken functionality"
+    },
+    {
+      "id": "issue-016",
+      "title": "Add Task Status Selection",
+      "description": "When creating/editing a task, the user should have the option to set the status - add status dropdown to task forms",
+      "owner": "frontend-developer",
+      "priority": "high",
+      "effort_hours": 2,
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Status dropdown in create task form",
+        "Status dropdown in edit task form",
+        "Status validation and business logic",
+        "Default status selection",
+        "Status change history tracking"
+      ],
+      "phase": "development",
+      "status": "completed",
+      "labels": ["task-creation", "status", "frontend", "forms"],
+      "completion_notes": "Added task status selection functionality: 1) Defined TaskFormData interface with status field, 2) Added STATUS_OPTIONS constant with Open, In Progress, Complete options, 3) Updated TaskForm useForm defaultValues to include status (defaults to 'open'), 4) Added status dropdown in TaskForm between Project and Priority fields, 5) Updated form submission to include status in CreateTaskRequest, 6) Removed TaskTemplateSelector references and component since task templates were removed, 7) Fixed theme references to use CSS variables, 8) Cleaned up TaskTemplateManager and TaskTemplateSelector components, 9) Both task creation and editing now support status selection, 10) TaskDetailModal already had status dropdown in edit mode"
+    }
+  ],
+  "phases": [
+    {
+      "name": "completed-issues",
+      "description": "Previously completed issues",
+      "duration_days": 11,
+      "tasks": ["issue-001", "issue-002", "issue-003", "issue-004", "issue-005", "issue-006", "issue-007"]
+    },
+    {
+      "name": "critical-fixes-new",
+      "description": "New high priority issues that need immediate attention",
+      "duration_days": 4,
+      "tasks": ["issue-008", "issue-009", "issue-010", "issue-013", "issue-014", "issue-016"]
+    },
+    {
+      "name": "ui-improvements-new",
+      "description": "New UI/UX improvements and medium priority issues",
+      "duration_days": 2,
+      "tasks": ["issue-011", "issue-012"]
+    },
+    {
+      "name": "cleanup",
+      "description": "Low priority cleanup tasks",
+      "duration_days": 1,
+      "tasks": ["issue-015"]
+    }
+  ],
+  "timeline": {
+    "total_estimated_days": 18,
+    "critical_path": ["issue-008", "issue-009", "issue-010", "issue-013", "issue-014", "issue-016"],
+    "milestones": [
+      {
+        "name": "Previous Issues Complete",
+        "date": "Day 11",
+        "tasks": ["issue-001", "issue-002", "issue-003", "issue-004", "issue-005", "issue-006", "issue-007"]
+      },
+      {
+        "name": "New Critical Fixes Complete", 
+        "date": "Day 15",
+        "tasks": ["issue-008", "issue-009", "issue-010", "issue-013", "issue-014", "issue-016"]
+      },
+      {
+        "name": "All New Issues Resolved",
+        "date": "Day 18", 
+        "tasks": ["issue-011", "issue-012", "issue-015"]
+      }
+    ]
+  },
+  "resources": {
+    "backend_hours": 6,
+    "frontend_hours": 44,
+    "qa_hours": 12,
+    "devops_hours": 2
+  },
+  "assignments": {
+    "backend-developer": {
+      "tasks": ["issue-001", "issue-005"],
+      "total_hours": 6,
+      "priority": "Completed - rate limiting and status management implemented"
+    },
+    "frontend-developer": {
+      "tasks": ["issue-002", "issue-003", "issue-004", "issue-006", "issue-007", "issue-008", "issue-009", "issue-010", "issue-011", "issue-012", "issue-013", "issue-014", "issue-015", "issue-016"],
+      "total_hours": 44,
+      "priority": "Focus on new critical issues: dark mode, width issues, header dropdown, task modal, drag-drop persistence, status selection"
+    }
+  }
+}

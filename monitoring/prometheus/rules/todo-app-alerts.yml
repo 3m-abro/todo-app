@@ -1,0 +1,200 @@
+groups:
+  - name: todo-app-alerts
+    rules:
+      # High Error Rate
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+          service: todo-app
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} errors per second for {{ $labels.instance }}"
+
+      # High Response Time
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is {{ $value }}s for {{ $labels.instance }}"
+
+      # High Memory Usage
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value | humanizePercentage }} for {{ $labels.instance }}"
+
+      # High CPU Usage
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value }}% for {{ $labels.instance }}"
+
+      # Disk Space Low
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) < 0.1
+        for: 5m
+        labels:
+          severity: critical
+          service: todo-app
+        annotations:
+          summary: "Disk space low"
+          description: "Disk space is {{ $value | humanizePercentage }} available for {{ $labels.instance }}"
+
+      # Service Down
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: todo-app
+        annotations:
+          summary: "Service is down"
+          description: "{{ $labels.job }} service is down on {{ $labels.instance }}"
+
+      # Database Connection Issues
+      - alert: DatabaseConnectionIssues
+        expr: rate(database_connection_errors_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+          service: todo-app
+        annotations:
+          summary: "Database connection issues"
+          description: "Database connection error rate is {{ $value }} errors per second"
+
+      # Redis Connection Issues
+      - alert: RedisConnectionIssues
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "Redis connection issues"
+          description: "Redis is down on {{ $labels.instance }}"
+
+      # High Request Rate
+      - alert: HighRequestRate
+        expr: rate(http_requests_total[5m]) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High request rate detected"
+          description: "Request rate is {{ $value }} requests per second for {{ $labels.instance }}"
+
+      # Pod Restart
+      - alert: PodRestart
+        expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "Pod restart detected"
+          description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has restarted"
+
+      # Pod CrashLoopBackOff
+      - alert: PodCrashLoopBackOff
+        expr: kube_pod_status_phase{phase="Running"} == 0 and kube_pod_status_phase{phase="Pending"} == 0
+        for: 5m
+        labels:
+          severity: critical
+          service: todo-app
+        annotations:
+          summary: "Pod in CrashLoopBackOff"
+          description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is in CrashLoopBackOff"
+
+      # High Pod Memory Usage
+      - alert: HighPodMemoryUsage
+        expr: (container_memory_usage_bytes / container_spec_memory_limit_bytes) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High pod memory usage"
+          description: "Pod {{ $labels.pod }} memory usage is {{ $value | humanizePercentage }}"
+
+      # High Pod CPU Usage
+      - alert: HighPodCPUUsage
+        expr: (rate(container_cpu_usage_seconds_total[5m]) / container_spec_cpu_quota * container_spec_cpu_period) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High pod CPU usage"
+          description: "Pod {{ $labels.pod }} CPU usage is {{ $value | humanizePercentage }}"
+
+      # Ingress Down
+      - alert: IngressDown
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: todo-app
+        annotations:
+          summary: "Ingress is down"
+          description: "Ingress {{ $labels.instance }} is down"
+
+      # SSL Certificate Expiry
+      - alert: SSLCertificateExpiry
+        expr: (ssl_certificate_expiry_seconds - time()) / 86400 < 30
+        for: 0m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "SSL certificate expiring soon"
+          description: "SSL certificate for {{ $labels.instance }} expires in {{ $value }} days"
+
+      # Task Processing Errors
+      - alert: TaskProcessingErrors
+        expr: rate(task_processing_errors_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "Task processing errors detected"
+          description: "Task processing error rate is {{ $value }} errors per second"
+
+      # Authentication Failures
+      - alert: AuthenticationFailures
+        expr: rate(auth_failures_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "High authentication failure rate"
+          description: "Authentication failure rate is {{ $value }} failures per second"
+
+      # Rate Limiting Triggered
+      - alert: RateLimitingTriggered
+        expr: rate(rate_limit_hits_total[5m]) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+          service: todo-app
+        annotations:
+          summary: "Rate limiting triggered"
+          description: "Rate limiting is being triggered at {{ $value }} hits per second"

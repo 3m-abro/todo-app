@@ -1,0 +1,182 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: database-backup
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: backup
+spec:
+  schedule: "0 2 * * *"  # Run daily at 2 AM
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: todo-app
+            app.kubernetes.io/component: backup
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: todo-backup-sa
+          containers:
+          - name: backup
+            image: postgres:15-alpine
+            command:
+            - /bin/bash
+            - -c
+            - |
+              # Install required packages
+              apk add --no-cache aws-cli gzip bzip2
+              
+              # Set environment variables
+              export PGPASSWORD="$DB_PASSWORD"
+              export S3_BUCKET="$S3_BUCKET"
+              export DB_HOST="$DB_HOST"
+              export DB_PORT="$DB_PORT"
+              export DB_NAME="$DB_NAME"
+              export DB_USER="$DB_USER"
+              export RETENTION_DAYS="$RETENTION_DAYS"
+              export COMPRESSION="$COMPRESSION"
+              
+              # Create backup directory
+              mkdir -p /backups
+              
+              # Generate backup filename with timestamp
+              TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+              BACKUP_FILE="/backups/${DB_NAME}_backup_${TIMESTAMP}.sql"
+              
+              # Create the backup
+              echo "Starting database backup at $(date)"
+              pg_dump -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
+                --verbose --no-password --format=plain --no-owner --no-privileges \
+                --file="$BACKUP_FILE"
+              
+              if [ $? -eq 0 ]; then
+                echo "Database backup created successfully: $BACKUP_FILE"
+              else
+                echo "Failed to create database backup"
+                exit 1
+              fi
+              
+              # Compress backup if specified
+              if [ "$COMPRESSION" = "gzip" ]; then
+                echo "Compressing backup with gzip"
+                gzip "$BACKUP_FILE"
+                BACKUP_FILE="${BACKUP_FILE}.gz"
+              elif [ "$COMPRESSION" = "bzip2" ]; then
+                echo "Compressing backup with bzip2"
+                bzip2 "$BACKUP_FILE"
+                BACKUP_FILE="${BACKUP_FILE}.bz2"
+              fi
+              
+              # Upload to S3
+              echo "Uploading backup to S3: s3://${S3_BUCKET}/database/$(basename "$BACKUP_FILE")"
+              aws s3 cp "$BACKUP_FILE" "s3://${S3_BUCKET}/database/$(basename "$BACKUP_FILE")"
+              
+              if [ $? -eq 0 ]; then
+                echo "Backup uploaded to S3 successfully"
+              else
+                echo "Failed to upload backup to S3"
+                exit 1
+              fi
+              
+              # Clean up old backups
+              echo "Cleaning up backups older than $RETENTION_DAYS days"
+              aws s3 ls "s3://${S3_BUCKET}/database/" --recursive | \
+              awk '$1 < "'$(date -d "$RETENTION_DAYS days ago" '+%Y-%m-%d')'" {print $4}' | \
+              xargs -I {} aws s3 rm "s3://${S3_BUCKET}/{}"
+              
+              echo "Backup process completed successfully at $(date)"
+            env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: todo-app-secrets
+                  key: DATABASE_PASSWORD
+            - name: S3_BUCKET
+              value: "todo-app-backups"
+            - name: DB_HOST
+              value: "postgres-service"
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: "todo_db"
+            - name: DB_USER
+              value: "todo_user"
+            - name: RETENTION_DAYS
+              value: "30"
+            - name: COMPRESSION
+              value: "gzip"
+            resources:
+              requests:
+                memory: "256Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
+            volumeMounts:
+            - name: backup-storage
+              mountPath: /backups
+          volumes:
+          - name: backup-storage
+            emptyDir: {}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: todo-backup-sa
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: backup
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  namespace: todo-app
+  name: todo-backup-role
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: backup
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  verbs: ["get", "list"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: todo-backup-rolebinding
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: backup
+subjects:
+- kind: ServiceAccount
+  name: todo-backup-sa
+  namespace: todo-app
+roleRef:
+  kind: Role
+  name: todo-backup-role
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: aws-credentials
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: backup
+type: Opaque
+data:
+  # Base64 encoded AWS credentials
+  # Replace with actual values
+  AWS_ACCESS_KEY_ID: ""  # Add your AWS access key ID
+  AWS_SECRET_ACCESS_KEY: ""  # Add your AWS secret access key

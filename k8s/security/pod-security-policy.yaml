@@ -1,0 +1,69 @@
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: todo-app-psp
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: pod-security-policy
+spec:
+  privileged: false
+  allowPrivilegeEscalation: false
+  requiredDropCapabilities:
+    - ALL
+  volumes:
+    - 'configMap'
+    - 'emptyDir'
+    - 'projected'
+    - 'secret'
+    - 'downwardAPI'
+    - 'persistentVolumeClaim'
+  runAsUser:
+    rule: 'MustRunAsNonRoot'
+  seLinux:
+    rule: 'RunAsAny'
+  fsGroup:
+    rule: 'RunAsAny'
+  readOnlyRootFilesystem: true
+  allowedHostPaths: []
+  hostNetwork: false
+  hostIPC: false
+  hostPID: false
+  hostPorts: []
+  allowedCapabilities: []
+  defaultAddCapabilities: []
+  forbiddenSysctls: []
+  allowedUnsafeSysctls: []
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: todo-app-psp-user
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: pod-security-policy
+rules:
+- apiGroups: ['policy']
+  resources: ['podsecuritypolicies']
+  verbs: ['use']
+  resourceNames: ['todo-app-psp']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: todo-app-psp-binding
+  namespace: todo-app
+  labels:
+    app.kubernetes.io/name: todo-app
+    app.kubernetes.io/component: pod-security-policy
+roleRef:
+  kind: ClusterRole
+  name: todo-app-psp-user
+  apiGroup: rbac.authorization.k8s.io
+subjects:
+- kind: ServiceAccount
+  name: todo-backend-sa
+  namespace: todo-app
+- kind: ServiceAccount
+  name: todo-frontend-sa
+  namespace: todo-app

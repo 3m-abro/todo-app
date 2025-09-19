@@ -1,0 +1,137 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  theme        String   @default("system") // light, dark, system
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  
+  tasks        Task[]
+  projects     Project[]
+  statusHistory StatusHistory[]
+  
+  @@map("users")
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  projectId   Int?     @map("project_id")
+  title       String
+  description String?
+  completed   Boolean  @default(false)
+  priority    String   @default("medium") // low, medium, high
+  status      String   @default("open") // open, in_progress, complete
+  order       Int      @default(0) // Order within the same status
+  dueDate     DateTime? @map("due_date")
+  timeSpent   Int      @default(0) @map("time_spent") // in minutes
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project     Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  subtasks    Subtask[]
+  tags        TaskTag[]
+  attachments TaskAttachment[]
+  dependencies TaskDependency[] @relation("TaskDependencies")
+  dependents  TaskDependency[] @relation("TaskDependents")
+  statusHistory StatusHistory[]
+  
+  @@map("tasks")
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  name        String
+  description String?
+  color       String?  @default("#3b82f6")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
+  
+  @@map("projects")
+}
+
+model Subtask {
+  id        Int     @id @default(autoincrement())
+  taskId    Int     @map("task_id")
+  title     String
+  completed Boolean @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  
+  @@map("subtasks")
+}
+
+model TaskTag {
+  id        Int     @id @default(autoincrement())
+  taskId    Int     @map("task_id")
+  name      String
+  color     String? @default("#6b7280")
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  
+  @@unique([taskId, name])
+  @@map("task_tags")
+}
+
+model TaskAttachment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int      @map("task_id")
+  filename  String
+  filePath  String   @map("file_path")
+  fileSize  Int      @map("file_size")
+  mimeType  String   @map("mime_type")
+  createdAt DateTime @default(now()) @map("created_at")
+  
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  
+  @@map("task_attachments")
+}
+
+model TaskDependency {
+  id           Int @id @default(autoincrement())
+  taskId       Int @map("task_id")
+  dependsOnId  Int @map("depends_on_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  
+  task      Task @relation("TaskDependencies", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn Task @relation("TaskDependents", fields: [dependsOnId], references: [id], onDelete: Cascade)
+  
+  @@unique([taskId, dependsOnId])
+  @@map("task_dependencies")
+}
+
+model StatusHistory {
+  id        Int       @id @default(autoincrement())
+  taskId    Int       @map("task_id")
+  fromStatus String?  @map("from_status") // open, in_progress, complete
+  toStatus  String    @map("to_status") // open, in_progress, complete
+  reason    String?
+  changedBy Int       @map("changed_by")
+  changedAt DateTime  @default(now()) @map("changed_at")
+  
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  changedByUser User @relation(fields: [changedBy], references: [id], onDelete: Cascade)
+  
+  @@map("status_history")
+}

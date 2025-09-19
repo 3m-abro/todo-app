@@ -1,0 +1,93 @@
+# Multi-stage build for Vue.js frontend
+FROM node:18-alpine AS base
+
+# Install system dependencies
+RUN apk add --no-cache \
+    libc6-compat \
+    openssl \
+    curl \
+    dumb-init
+
+# Create app directory
+WORKDIR /app
+
+# Create non-root user
+RUN addgroup --system --gid 1001 todoapp && \
+    adduser --system --uid 1001 todoapp
+
+# Dependencies stage
+FROM base AS deps
+WORKDIR /app
+
+# Copy package files
+COPY src/frontend-vue/package*.json ./
+
+# Install dependencies
+RUN npm ci --only=production --frozen-lockfile && \
+    npm cache clean --force
+
+# Build stage
+FROM base AS builder
+WORKDIR /app
+
+# Copy dependencies
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copy source code
+COPY src/frontend-vue/ ./
+
+# Build arguments
+ARG VITE_API_URL=http://localhost:3001
+ARG VITE_APP_NAME="Todo App Vue"
+
+# Set environment variables
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_APP_NAME=$VITE_APP_NAME
+
+# Build Vue app
+RUN npm run build
+
+# Production stage
+FROM nginx:alpine AS runner
+
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Copy built application
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+# Copy custom nginx configuration
+COPY nginx/nginx.conf /etc/nginx/nginx.conf
+
+# Create non-root user
+RUN addgroup --system --gid 1001 todoapp && \
+    adduser --system --uid 1001 todoapp
+
+# Set proper permissions
+RUN chown -R todoapp:todoapp /usr/share/nginx/html && \
+    chown -R todoapp:todoapp /var/cache/nginx && \
+    chown -R todoapp:todoapp /var/log/nginx && \
+    chown -R todoapp:todoapp /etc/nginx/conf.d
+
+# Create nginx directories
+RUN mkdir -p /var/cache/nginx/client_temp && \
+    mkdir -p /var/cache/nginx/proxy_temp && \
+    mkdir -p /var/cache/nginx/fastcgi_temp && \
+    mkdir -p /var/cache/nginx/uwsgi_temp && \
+    mkdir -p /var/cache/nginx/scgi_temp
+
+# Switch to non-root user
+USER todoapp
+
+# Expose port
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+  CMD curl -f http://localhost:3000 || exit 1
+
+# Use dumb-init to handle signals properly
+ENTRYPOINT ["dumb-init", "--"]
+
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"]
